@@ -84,9 +84,19 @@ export async function fetchBudgetData() {
       }
     }
 
+    // Add mortgage as a fixed monthly expense (paid from NAB offset, not in Westpac transactions)
+    const FIXED_MONTHLY_COSTS = {
+      'Mortgage/Rent': 4443,
+    };
+
     // Calculate spending per Dashboard Group for current month
     const spendByGroup = {};
     let totalIncome = 0;
+
+    // Pre-populate with fixed costs that don't appear in Westpac transactions
+    for (const [group, amount] of Object.entries(FIXED_MONTHLY_COSTS)) {
+      spendByGroup[group] = amount;
+    }
 
     for (const txn of transactions) {
       const month = (txn['Month'] || '').trim();
